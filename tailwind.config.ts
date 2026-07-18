@@ -14,38 +14,21 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // Brand palette extracted from /images/palette.png
+        // Brand palette from /images/colour_palette.png
         navy: {
-          50: "#EEF1F8",
-          100: "#D5DCEC",
-          200: "#A9B5D6",
-          300: "#7C8DBF",
-          400: "#4F66A8",
-          500: "#2C407F",
-          600: "#1F2F63",
-          700: "#172548",
-          800: "#101B36",
-          900: "#0A1226",
-          DEFAULT: "#1B2855",
+          700: "#0F2C5C",
+          800: "#0B2149",
+          900: "#061229",
+          DEFAULT: "#091C3F", // primary
         },
         gold: {
-          50: "#FBF6E9",
-          100: "#F4E9C7",
-          200: "#E9D38F",
-          300: "#DEBE57",
-          400: "#C9A961",
-          500: "#B8945F",
-          600: "#9A7B47",
-          700: "#7A6238",
-          800: "#5C4A2B",
-          900: "#3F321D",
-          DEFAULT: "#C9A961",
+          300: "#E8C97A", // glow
+          400: "#D8B85E",
+          DEFAULT: "#C9A84C", // secondary
         },
+        glow: "#E8C97A",
         cream: {
-          50: "#FDFBF5",
-          100: "#F8F2E2",
-          200: "#F0E7CE",
-          DEFAULT: "#F8F2E2",
+          DEFAULT: "#F8F6F0", // tertiary
         },
         // shadcn tokens
         border: "hsl(var(--border))",

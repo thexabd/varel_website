@@ -1,4 +1,4 @@
-// File: /Users/abd/Work/Personal/varel_website/app/layout.tsx
+// File: /Users/abd/Work/Personal/Varel/varel_website/app/layout.tsx
 import * as entry from '../../../app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

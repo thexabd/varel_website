@@ -4,33 +4,27 @@
 
 @layer base {
   :root {
-    --background: 44 60% 95%;       /* cream */
-    --foreground: 224 52% 22%;      /* navy */
+    --background: 219 75% 14%;       /* navy */
+    --foreground: 45 30% 96%;        /* cream */
 
-    --card: 0 0% 100%;
-    --card-foreground: 224 52% 22%;
+    --primary: 219 75% 14%;          /* navy */
+    --primary-foreground: 45 30% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 52% 22%;
+    --secondary: 44 54% 54%;         /* gold */
+    --secondary-foreground: 219 75% 14%;
 
-    --primary: 224 52% 22%;         /* navy */
-    --primary-foreground: 44 60% 95%;
+    --muted: 219 40% 24%;
+    --muted-foreground: 45 20% 80%;
 
-    --secondary: 40 47% 58%;        /* gold */
-    --secondary-foreground: 224 52% 22%;
+    --accent: 44 54% 54%;            /* gold */
+    --accent-foreground: 219 75% 14%;
 
-    --muted: 44 35% 90%;
-    --muted-foreground: 224 18% 35%;
+    --destructive: 0 72% 62%;
+    --destructive-foreground: 45 30% 96%;
 
-    --accent: 40 47% 58%;           /* gold */
-    --accent-foreground: 224 52% 22%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 40 25% 80%;
-    --input: 40 25% 80%;
-    --ring: 40 47% 58%;
+    --border: 219 40% 30%;
+    --input: 219 40% 30%;
+    --ring: 44 54% 54%;              /* gold */
 
     --radius: 0.75rem;
   }
@@ -40,47 +34,17 @@
   * {
     @apply border-border;
   }
-  html {
-    scroll-behavior: smooth;
-  }
   body {
-    @apply bg-cream text-navy font-sans antialiased;
+    @apply bg-navy text-cream font-sans antialiased;
     font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
   }
   ::selection {
-    @apply bg-gold/40 text-navy-900;
+    @apply bg-gold/30 text-cream;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
-  }
-  .gold-gradient {
-    background: linear-gradient(
-      135deg,
-      #B8945F 0%,
-      #E9D38F 35%,
-      #C9A961 65%,
-      #9A7B47 100%
-    );
-  }
-  .gold-text {
-    @apply text-transparent bg-clip-text;
-    background-image: linear-gradient(
-      135deg,
-      #9A7B47 0%,
-      #DEBE57 40%,
-      #C9A961 60%,
-      #9A7B47 100%
-    );
-  }
-  .navy-gradient {
-    background: radial-gradient(
-        circle at 20% 0%,
-        rgba(201, 169, 97, 0.15) 0%,
-        transparent 50%
-      ),
-      linear-gradient(180deg, #1B2855 0%, #0A1226 100%);
   }
 }

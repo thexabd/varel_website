@@ -17,9 +17,9 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "VAREL — Made for golden hours",
+  title: "VAREL",
   description:
-    "VAREL SPF 50 Broad Spectrum UV Defense. Reef-safe, dermatologist-tested sunscreen for sun-soaked rituals.",
+    "VAREL — timeless essentials, thoughtfully made. Register your interest.",
 };
 
 export default function RootLayout({
