@@ -51,18 +51,25 @@ export function InterestForm() {
 
   if (status === "success") {
     return (
-      <p className="font-serif text-2xl text-gold">
-        Thank you &mdash; we&rsquo;ll be in touch.
-      </p>
+      <div
+        className="flex flex-col items-center gap-3.5 px-0 pb-1 pt-2"
+        aria-live="polite"
+      >
+        <div
+          aria-hidden
+          className="flex h-[46px] w-[46px] items-center justify-center rounded-full border border-gold/55 font-serif text-xl font-light text-glow"
+        >
+          ✓
+        </div>
+        <p className="max-w-[30ch] text-center text-[15px] leading-[1.7] text-cream/60">
+          You&rsquo;re on the list. We&rsquo;ll be in touch when Varel launches.
+        </p>
+      </div>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex w-full max-w-sm flex-col gap-3"
-      noValidate
-    >
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4" noValidate>
       <input
         type="text"
         name="name"
@@ -78,8 +85,8 @@ export function InterestForm() {
         type="email"
         name="email"
         autoComplete="email"
-        placeholder="Email address"
-        aria-label="Email address"
+        placeholder="Email"
+        aria-label="Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         disabled={status === "submitting"}
@@ -90,24 +97,29 @@ export function InterestForm() {
         type="submit"
         disabled={status === "submitting"}
         className={cn(
-          "mt-1 h-12 rounded-md bg-gold font-sans text-sm font-medium uppercase tracking-[0.15em] text-navy",
-          "transition-colors hover:bg-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy",
+          "mt-3.5 w-full bg-gold p-[18px] text-[11px] font-medium uppercase tracking-[0.28em] text-navy",
+          "transition-colors [transition-duration:350ms] hover:bg-glow",
+          "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-navy",
           "disabled:cursor-not-allowed disabled:opacity-70",
         )}
       >
-        {status === "submitting" ? "Sending…" : "I am interested"}
+        {status === "submitting" ? "Sending…" : "Join the club"}
       </button>
 
       <div className="min-h-[1.25rem] text-center" aria-live="polite">
-        {error && <span className="text-sm text-destructive">{error}</span>}
+        {error && (
+          <span className="text-[13px] tracking-normal text-destructive">
+            {error}
+          </span>
+        )}
       </div>
     </form>
   );
 }
 
 const inputClass = cn(
-  "h-12 rounded-md border border-gold/50 bg-navy-800 px-4 font-sans text-base text-cream",
-  "placeholder:text-cream/45 transition-colors",
-  "focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold/60",
+  "w-full border-b border-cream/25 bg-transparent px-0.5 py-3.5 text-base text-cream",
+  "transition-colors [transition-duration:350ms] outline-none",
+  "focus:border-gold focus:outline-none",
   "disabled:opacity-60",
 );

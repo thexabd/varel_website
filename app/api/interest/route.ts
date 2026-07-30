@@ -56,6 +56,16 @@ export async function POST(request: Request) {
       );
     }
 
+    // Log Resend's message id: acceptance is not delivery, and without the id
+    // there is no way to trace a signup that never landed in the inbox.
+    const sent = (await res.json().catch(() => null)) as { id?: string } | null;
+    console.log("[interest] queued with Resend:", {
+      id: sent?.id ?? "unknown",
+      to,
+      name,
+      email,
+    });
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[interest] send failed:", err);
