@@ -41,24 +41,65 @@
     @apply bg-navy text-cream font-sans font-light antialiased;
   }
   ::selection {
-    @apply bg-gold text-navy;
+    @apply bg-glow text-navy;
   }
-  input::placeholder {
-    @apply text-cream/35;
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-cream/[0.32];
+  }
+}
+
+@layer components {
+  /* The product shot behind the top of every page.
+     `cover` crops to whatever shape the frame is, and the frame's shape swings
+     hard with the viewport: a landscape strip is short and wide, so it keeps
+     only a band across the bottom of the shot. A portrait strip is tall and
+     narrow, so the same rule fits almost the whole shot in, sharp and
+     product-lit — a different picture, not a smaller one.
+     The override is keyed to orientation rather than a width breakpoint
+     because aspect ratio is what actually drives the crop: a portrait tablet
+     needs it as much as a phone does, and a phone held sideways does not. */
+  .backdrop-shot {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 72%;
+    opacity: 0.9;
+    background: url("/bottles.jpg") center bottom / cover no-repeat;
+    -webkit-mask-image: radial-gradient(
+      88% 118% at 50% 100%,
+      #000 22%,
+      rgba(0, 0, 0, 0.45) 58%,
+      transparent 82%
+    );
+    mask-image: radial-gradient(
+      88% 118% at 50% 100%,
+      #000 22%,
+      rgba(0, 0, 0, 0.45) 58%,
+      transparent 82%
+    );
+  }
+
+  @media (max-aspect-ratio: 1 / 1) {
+    .backdrop-shot {
+      height: 44%;
+      opacity: 0.7;
+    }
   }
 }
 
 @layer utilities {
-  /* Entrance animations — staggered fade-up for the hero, scaleX for the rule. */
-  .f1 { animation: vfade 1.2s 0.1s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f2 { animation: vfade 1.2s 0.3s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f3 { animation: vfade 1.2s 0.55s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f4 { animation: vfade 1.2s 0.8s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f5 { animation: vfade 1.2s 1.05s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  /* Hero entrance — staggered, slower than a UI transition on purpose: the
+     page has one job and the wordmark should arrive rather than pop. */
+  .f1 { animation: vfade 1.2s 0.15s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f2 { animation: vlogo 1.6s 0.3s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f3 { animation: vfade 1.2s 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f4 { animation: vfade 1.2s 0.95s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f5 { animation: vfade 1.4s 1.3s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
 
   .hr-rule {
     transform-origin: center;
-    animation: vline 1.5s 0.5s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+    animation: vline 1.6s 0.8s cubic-bezier(0.22, 0.7, 0.2, 1) both;
   }
 
   /* Scroll reveal — `.in` is added by <ScrollReveal /> on intersection. */
@@ -73,8 +114,13 @@
     opacity: 1;
     transform: none;
   }
-  .rv2 { transition-delay: 0.12s; }
-  .rv3 { transition-delay: 0.24s; }
+  .rv2 { transition-delay: 0.15s; }
+  .rv3 { transition-delay: 0.3s; }
+  .rv4 { transition-delay: 0.45s; }
+
+  /* Ambient loops on the backdrop glow and the scroll cue. */
+  .breathe { animation: vbreathe 20s ease-in-out infinite; }
+  .bob { animation: vbob 3.6s ease-in-out infinite; }
 
   .text-balance {
     text-wrap: balance;
@@ -86,13 +132,29 @@
   to { opacity: 1; transform: none; }
 }
 
+@keyframes vlogo {
+  from { opacity: 0; transform: scale(0.965); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 @keyframes vline {
   from { transform: scaleX(0); opacity: 0; }
   to { transform: scaleX(1); opacity: 1; }
 }
 
+/* The glow is centred with a translate, so every keyframe has to restate it. */
+@keyframes vbreathe {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.07); }
+}
+
+@keyframes vbob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .f1, .f2, .f3, .f4, .f5, .hr-rule {
+  .f1, .f2, .f3, .f4, .f5, .hr-rule, .breathe, .bob {
     animation: none;
   }
   .rv {

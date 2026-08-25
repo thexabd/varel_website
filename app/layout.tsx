@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
+
+import { Backdrop } from "@/components/Backdrop";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -18,7 +23,10 @@ const sans = Jost({
 });
 
 export const metadata: Metadata = {
-  title: "VAREL — Coming soon",
+  title: {
+    default: "VAREL",
+    template: "%s — VAREL",
+  },
   description:
     "Skincare, stripped back. Four steps, nothing you can't pronounce. Register your interest.",
 };
@@ -30,7 +38,18 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
-      <body>{children}</body>
+      <body>
+        {/* The page is one stacking context: backdrop at z-0, content above it,
+            nav on top. `overflow-x-hidden` keeps the oversized bloom from
+            widening the document. */}
+        <div className="relative flex min-h-[100svh] flex-col overflow-x-hidden bg-navy">
+          <Backdrop />
+          <SiteNav />
+          {children}
+          <SiteFooter />
+        </div>
+        <ScrollReveal />
+      </body>
     </html>
   );
 }
