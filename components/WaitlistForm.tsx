@@ -31,14 +31,24 @@ const IFRAME_NAME = "mc-subscribe-target";
 // visitor on a spinner forever.
 const FALLBACK_MS = 10_000;
 
-type Status = "idle" | "submitting" | "success";
+type Step = "email" | "name" | "submitting" | "success";
 
-export function InterestForm() {
-  const [name, setName] = React.useState("");
+/**
+ * The waitlist signup: one underlined row and an arrow, as drawn.
+ *
+ * It asks in two passes — email, then name — rather than stacking two fields.
+ * At rest it is exactly the single row the design specifies, and the name is
+ * still collected: Mailchimp returns no CORS headers, so a submission rejected
+ * for a missing required merge field would fail silently and invisibly. The
+ * name step is skippable; pressing the arrow on an empty name submits anyway.
+ */
+export function WaitlistForm({ className }: { className?: string }) {
+  const [step, setStep] = React.useState<Step>("email");
   const [email, setEmail] = React.useState("");
-  const [status, setStatus] = React.useState<Status>("idle");
+  const [name, setName] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
 
+  const nameInput = React.useRef<HTMLInputElement>(null);
   // The iframe fires load once on mount with about:blank, so only treat a load
   // as a result when a submission is actually in flight.
   const inFlight = React.useRef(false);
@@ -54,20 +64,27 @@ export function InterestForm() {
     if (!inFlight.current) return;
     inFlight.current = false;
     if (timer.current !== null) window.clearTimeout(timer.current);
-    setStatus("success");
+    setStep("success");
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     setError(null);
 
-    if (!name.trim()) {
+    if (step === "email") {
       e.preventDefault();
-      setError("Please enter your name.");
+      if (!EMAIL_RE.test(email.trim())) {
+        setError("Please enter a valid email.");
+        return;
+      }
+      setStep("name");
+      // The row is the same element in both steps, so move focus explicitly —
+      // React keeps the input mounted and the caret would stay where it was.
+      window.requestAnimationFrame(() => nameInput.current?.focus());
       return;
     }
-    if (!EMAIL_RE.test(email.trim())) {
+
+    if (step !== "name") {
       e.preventDefault();
-      setError("Please enter a valid email.");
       return;
     }
 
@@ -75,61 +92,68 @@ export function InterestForm() {
     // Mailchimp does not send CORS headers, so the response is unreadable — we
     // can tell that the request completed, never whether it was accepted.
     inFlight.current = true;
-    setStatus("submitting");
+    setStep("submitting");
     timer.current = window.setTimeout(finish, FALLBACK_MS);
   }
 
-  if (status === "success") {
+  if (step === "success") {
     return (
-      <div
-        className="flex flex-col items-center gap-3.5 px-0 pb-1 pt-2"
+      <p
+        className={cn(
+          "border-b border-glow/40 pb-3 text-[13px] leading-[1.7] text-glow",
+          className,
+        )}
+        data-waitlist
         aria-live="polite"
       >
-        <div
-          aria-hidden
-          className="flex h-[46px] w-[46px] items-center justify-center rounded-full border border-gold/55 font-serif text-xl font-light text-glow"
-        >
-          ✓
-        </div>
-        <p className="max-w-[30ch] text-center text-[15px] leading-[1.7] text-cream/60">
-          You&rsquo;re on the list. We&rsquo;ll be in touch when Varel launches.
-        </p>
-      </div>
+        You&rsquo;re on the list. We&rsquo;ll write when there is something to say.
+      </p>
     );
   }
 
+  const asking = step === "name" || step === "submitting";
+
   return (
-    <>
+    <div className={className} data-waitlist>
       <form
         action={MC_ACTION}
         method="post"
         target={IFRAME_NAME}
         onSubmit={handleSubmit}
-        className="flex w-full flex-col gap-4"
         noValidate
       >
-        {/* Visible fields carry no name attribute; the hidden ones below submit
-            trimmed values under the tags Mailchimp expects. */}
-        <input
-          type="text"
-          autoComplete="name"
-          placeholder="Name"
-          aria-label="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          disabled={status === "submitting"}
-          className={inputClass}
-        />
-        <input
-          type="email"
-          autoComplete="email"
-          placeholder="Email"
-          aria-label="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={status === "submitting"}
-          className={inputClass}
-        />
+        <div className="flex items-center gap-3 border-b border-glow/40 pb-3 transition-colors focus-within:border-glow">
+          <input
+            type="email"
+            autoComplete="email"
+            placeholder="Email address"
+            aria-label="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={cn(inputClass, asking && "hidden")}
+          />
+          <input
+            ref={nameInput}
+            type="text"
+            autoComplete="name"
+            placeholder="Your name (optional)"
+            aria-label="Your name, optional"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            disabled={step === "submitting"}
+            className={cn(inputClass, !asking && "hidden")}
+          />
+          <button
+            type="submit"
+            disabled={step === "submitting"}
+            className="flex-none text-glow transition-opacity hover:opacity-70 disabled:opacity-40"
+          >
+            <span aria-hidden>{step === "submitting" ? "···" : "→"}</span>
+            <span className="sr-only">
+              {asking ? "Join the waitlist" : "Continue"}
+            </span>
+          </button>
+        </div>
 
         <input type="hidden" name="EMAIL" value={email.trim()} />
         <input type="hidden" name="FNAME" value={splitName(name.trim()).first} />
@@ -139,25 +163,12 @@ export function InterestForm() {
           <input type="text" name={MC_HONEYPOT} tabIndex={-1} defaultValue="" />
         </div>
 
-        <button
-          type="submit"
-          disabled={status === "submitting"}
-          className={cn(
-            "mt-3.5 w-full bg-gold p-[18px] text-[11px] font-medium uppercase tracking-[0.28em] text-navy",
-            "transition-colors [transition-duration:350ms] hover:bg-glow",
-            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-navy",
-            "disabled:cursor-not-allowed disabled:opacity-70",
-          )}
-        >
-          {status === "submitting" ? "Sending…" : "Join the club"}
-        </button>
-
-        <div className="min-h-[1.25rem] text-center" aria-live="polite">
-          {error && (
-            <span className="text-[13px] tracking-normal text-destructive">
-              {error}
-            </span>
-          )}
+        <div className="min-h-[1.5rem] pt-2 text-[12px] text-cream/45" aria-live="polite">
+          {error ? (
+            <span className="text-destructive">{error}</span>
+          ) : asking ? (
+            <span>Optional — press the arrow to finish.</span>
+          ) : null}
         </div>
       </form>
 
@@ -169,13 +180,11 @@ export function InterestForm() {
         tabIndex={-1}
         className="hidden"
       />
-    </>
+    </div>
   );
 }
 
 const inputClass = cn(
-  "w-full border-b border-cream/25 bg-transparent px-0.5 py-3.5 text-base text-cream",
-  "transition-colors [transition-duration:350ms] outline-none",
-  "focus:border-gold focus:outline-none",
-  "disabled:opacity-60",
+  "min-w-0 flex-1 bg-transparent px-0.5 text-[13px] text-cream outline-none",
+  "placeholder:text-cream/40 disabled:opacity-60",
 );

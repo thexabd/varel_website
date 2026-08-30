@@ -2,11 +2,12 @@
 
 import * as React from "react";
 
+import { CONTACT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const CONTACT_EMAIL = "varel.skin@gmail.com";
+
 
 type Status = "idle" | "handed-off";
 

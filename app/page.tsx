@@ -1,125 +1,164 @@
-import { InterestForm } from "@/components/InterestForm";
+import Link from "next/link";
 
-// TODO: copy is drawn from the design and still wants a brand sign-off.
-const ETHOS = [
-  {
-    n: "01",
-    title: "Where it starts",
-    body: "Skincare pared down to what actually works.",
-  },
-  {
-    n: "02",
-    title: "Short lists",
-    body: "Every ingredient earns its place, or it's out.",
-  },
-  {
-    n: "03",
-    title: "Quietly made",
-    body: "No claims we can't stand behind.",
-  },
-] as const;
+import { WaitlistLink } from "@/components/WaitlistLink";
+
+import { Frame } from "@/components/Frame";
+import { ProductCard } from "@/components/ProductCard";
+import { PRODUCTS, STAGES } from "@/lib/products";
+import { cn } from "@/lib/utils";
+
+// How far down the timeline to light up: the furthest any formula has reached.
+// Written against the whole list so it still holds when a second one arrives.
+const reached = Math.max(...PRODUCTS.map((p) => p.stage));
 
 export default function Page() {
   return (
-    <main className="relative z-20 flex flex-col">
-      {/* Hero */}
-      <section className="box-border flex min-h-[82svh] flex-col items-center justify-center gap-[clamp(24px,3.4vh,40px)] px-[clamp(24px,6vw,80px)] pb-[clamp(60px,9vh,110px)] pt-[clamp(48px,8vh,90px)] text-center">
-        <p className="f1 text-[clamp(9.5px,1.1vw,11px)] uppercase tracking-[0.44em] text-cream/70">
-          Coming soon
-        </p>
-
-        {/* The floor of the clamp sets the phone size: at 42px the wordmark ate
-            ~59% of a 390px screen against ~41% on desktop, which is what made
-            the two look like different designs. */}
-        <h1 className="f2 flex justify-center">
-          <img
-            src="/varel-wordmark.png"
-            alt="Varel"
-            width={737}
-            height={118}
-            className="block h-[clamp(34px,7.4vw,96px)] w-auto max-w-[82vw] [filter:drop-shadow(0_0_60px_rgba(232,201,122,.3))]"
-          />
-        </h1>
-
+    <main className="flex flex-col">
+      {/* ── Hero ───────────────────────────────────────────────────────────
+          The picture is the whole frame; the scrim runs bottom-up on a phone,
+          where the copy sits under the image, and left-to-right on desktop,
+          where it sits beside it. */}
+      <section className="relative flex min-h-[560px] items-end overflow-hidden px-[clamp(22px,4vw,48px)] pb-11 lg:min-h-[740px] lg:items-center lg:pb-0">
+        <Frame className="absolute inset-0" />
         <div
           aria-hidden
-          className="hr-rule -mt-1.5 h-px w-[clamp(44px,6vw,68px)] bg-glow/60"
+          className="absolute inset-0 bg-[linear-gradient(to_top,rgba(9,28,63,.94)_12%,rgba(9,28,63,0)_62%)] lg:bg-[linear-gradient(to_right,rgba(9,28,63,.94)_32%,rgba(9,28,63,.1)_78%)]"
         />
 
-        <p className="f3 max-w-[34ch] text-[clamp(16px,1.7vw,20px)] leading-[1.75] text-cream/70 [text-wrap:pretty]">
-          A quieter kind of skincare. <br />
-          Built to actually finish.
-        </p>
+        <div className="relative max-w-[700px]">
+          <p className="f1 eyebrow text-glow">In formulation · pre-launch</p>
 
-        <a
-          href="#register"
-          className="f4 mt-1 border-b border-glow/50 pb-[7px] text-[clamp(10px,1.05vw,11.5px)] font-normal uppercase tracking-[0.28em] text-glow transition-colors hover:border-cream hover:text-cream"
-        >
-          Register interest
-        </a>
+          <h1 className="f2 mt-4 font-serif text-[clamp(40px,11vw,88px)] font-light leading-[1.06] text-cream lg:mt-6 lg:leading-[1.04]">
+            A cleanser.
+            <br />
+            Nothing else yet.
+          </h1>
 
-        <div
-          aria-hidden
-          className="f5 mt-[clamp(20px,4vh,44px)] flex flex-col items-center gap-2.5"
-        >
-          <div className="bob flex flex-col items-center gap-2.5">
-            <span className="text-[9.5px] uppercase tracking-[0.32em] text-cream/30">
-              Scroll
-            </span>
-            <span className="h-[38px] w-px bg-gradient-to-b from-glow/50 to-transparent" />
+          <div aria-hidden className="hr-rule my-8 h-px w-[60px] bg-gold lg:my-[34px]" />
+
+          <p className="f3 max-w-[440px] text-[14px] leading-[1.8] text-cream/70 lg:text-[16px] lg:leading-[1.9]">
+            Nothing ships until the formula earns it. Join the list and
+            you&rsquo;ll be first to test it.
+          </p>
+
+          <div className="f4 mt-8 flex flex-col gap-3.5 sm:flex-row lg:mt-[38px]">
+            <WaitlistLink className={solidCta}>Join the waitlist</WaitlistLink>
+            <Link href="/products" className={outlineCta}>
+              Follow the formulation
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Ethos */}
-      <section
-        id="ethos"
-        className="px-[clamp(24px,6vw,80px)] py-[clamp(50px,9vh,100px)]"
-      >
-        <h2 className="sr-only">What Varel is</h2>
-        <div className="mx-auto grid max-w-[900px] grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-[clamp(28px,5vw,56px)] text-center">
-          {ETHOS.map(({ n, title, body }, i) => (
+      {/* ── Where we are ───────────────────────────────────────────────── */}
+      <section className="border-b border-glow/20">
+        <h2 className="sr-only">Where the formulation stands</h2>
+        <div className="grid lg:grid-cols-4">
+          {STAGES.map((stage, i) => (
             <div
-              key={n}
-              className={`rv ${["", "rv2", "rv3"][i]} flex flex-col items-center gap-2.5`}
+              key={stage.name}
+              className={cn(
+                "rv border-t border-glow/20 px-[clamp(22px,4vw,40px)] py-8 lg:border-l lg:border-t-0 lg:py-11 lg:first:border-l-0",
+                ["", "rv2", "rv3", "rv4"][i],
+                i > reached && "opacity-45",
+              )}
             >
-              <span
-                aria-hidden
-                className="font-mono text-[10px] tracking-[0.2em] text-glow/85"
+              <div
+                className={cn(
+                  "font-serif text-[30px] font-light lg:text-[40px]",
+                  i <= reached ? "text-glow" : "text-cream",
+                )}
               >
-                {n}
-              </span>
-              <h3 className="font-serif text-[clamp(19px,2.2vw,23px)] font-light ">
-                {title}
-              </h3>
-              <p className="max-w-[26ch] text-[13.5px] leading-[1.8] text-cream/55">
-                {body}
-              </p>
+                {String(i + 1).padStart(2, "0")}
+              </div>
+              <div className="mb-2 mt-4 text-[11px] uppercase tracking-[0.2em] text-cream">
+                {stage.name}
+              </div>
+              <p className="text-[13px] leading-[1.8] text-cream/55">{stage.body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Register interest */}
-      <section
-        id="register"
-        className="flex justify-center px-[clamp(24px,6vw,80px)] pb-[clamp(70px,12vh,130px)] pt-[clamp(50px,9vh,100px)]"
-      >
-        <div className="flex w-full max-w-[520px] flex-col items-center gap-[clamp(22px,3vh,32px)] border-t border-cream/[0.14] pt-[clamp(44px,7vh,68px)]">
-          <div className="rv flex flex-col gap-2.5 text-center">
-            <h2 className="font-serif text-[clamp(28px,4vw,38px)] font-light leading-[1.2] tracking-[0.03em] text-gold">
-              Be the first to know
-            </h2>
-            <p className="text-[clamp(13px,1.4vw,14.5px)] leading-[1.6] text-cream/50">
-              One email when we launch. Nothing else.
-            </p>
+      {/* ── Now / next / later ──────────────────────────────────────────
+          This replaced a two-product showcase. Only one product is real, so the
+          section's job is to say how the range grows rather than to queue up
+          named arrivals — naming a product before it exists turns it into a
+          promise, and an unkept promise costs more than one never made. Next
+          and Later are deliberately unnamed and undated. */}
+      <section className="px-[clamp(22px,4vw,48px)] py-[clamp(56px,9vw,110px)]">
+        <div className="lg:text-center">
+          <p className="eyebrow text-gold">In development</p>
+          <h2 className="mt-4 font-serif text-[34px] font-light text-cream lg:mt-5 lg:text-[52px]">
+            One at a time
+          </h2>
+        </div>
+
+        <div className="mt-9 grid gap-10 lg:mt-[60px] lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <div className="rv">
+            <p className={roadmapLabel}>Now</p>
+            {PRODUCTS.map((product) => (
+              <ProductCard
+                key={product.slug}
+                product={product}
+                imageClassName="lg:aspect-[4/5]"
+              />
+            ))}
           </div>
 
-          {/* Deliberately outside `.rv`: a reveal that never fires would leave
-              the only conversion point on the site invisible. */}
-          <InterestForm />
+          {/* Centred against the product beside it so the empty half of the
+              section reads as composed restraint rather than as a gap. */}
+          <div className="rv rv2 flex flex-col justify-center gap-10 lg:border-l lg:border-glow/20 lg:pl-16">
+            <div>
+              <p className={roadmapLabel}>Next</p>
+              <p className="font-serif text-[26px] font-light leading-[1.4] text-cream lg:text-[30px]">
+                Whatever earns its way into the lab next.
+              </p>
+              <p className="mt-3 text-[14px] leading-[1.8] text-cream/55">
+                Nothing is confirmed.
+              </p>
+            </div>
+
+            <div className="border-t border-glow/20 pt-10">
+              <p className={roadmapLabel}>Later</p>
+              <p className="font-serif text-[26px] font-light leading-[1.4] text-cream lg:text-[30px]">
+                Whatever the routine actually needs.
+              </p>
+            </div>
+          </div>
         </div>
+      </section>
+
+      {/* ── Our position ───────────────────────────────────────────────── */}
+      <section className="grid bg-cream lg:grid-cols-2">
+        <div className="flex flex-col justify-center px-[clamp(22px,4vw,88px)] py-[clamp(56px,9vw,120px)]">
+          <p className="eyebrow text-gold">Our position</p>
+          <h2 className="mt-5 font-serif text-[32px] font-light leading-[1.22] text-navy lg:mt-[22px] lg:text-[48px]">
+            Cautious is not the same as timid.
+          </h2>
+          <p className="mb-8 mt-6 max-w-[430px] text-[14px] leading-[1.95] text-navy/70 [text-wrap:pretty] lg:mb-[34px] lg:text-[15px]">
+            We could have launched with a formula that was merely good. Instead
+            there is a lab, a run of batches, and a list of people waiting to try
+            what comes out of it.
+          </p>
+          <Link
+            href="/about"
+            className="self-start border-b border-gold pb-[7px] text-[11px] uppercase tracking-[0.24em] text-navy transition-colors hover:text-gold"
+          >
+            Read our story
+          </Link>
+        </div>
+        <Frame tone="cream" className="min-h-[320px] lg:min-h-[620px]" />
       </section>
     </main>
   );
 }
+
+const roadmapLabel =
+  "mb-5 text-[10px] uppercase tracking-[0.3em] text-glow lg:text-[10.5px]";
+
+const solidCta =
+  "bg-cream px-11 py-4 text-center text-[11px] uppercase tracking-[0.24em] text-navy transition-colors hover:bg-glow";
+
+const outlineCta =
+  "border border-gold/55 px-10 py-4 text-center text-[11px] uppercase tracking-[0.24em] text-glow transition-colors hover:border-glow hover:text-cream";

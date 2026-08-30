@@ -12,3 +12,4 @@ node_modules
 *.pem
 npm-debug.log*
 /new_design
+tsconfig.tsbuildinfo

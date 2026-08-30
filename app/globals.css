@@ -50,77 +50,72 @@
 }
 
 @layer components {
-  /* The product shot behind the top of every page.
-     `cover` crops to whatever shape the frame is, and the frame's shape swings
-     hard with the viewport: a landscape strip is short and wide, so it keeps
-     only a band across the bottom of the shot. A portrait strip is tall and
-     narrow, so the same rule fits almost the whole shot in, sharp and
-     product-lit — a different picture, not a smaller one.
-     The override is keyed to orientation rather than a width breakpoint
-     because aspect ratio is what actually drives the crop: a portrait tablet
-     needs it as much as a phone does, and a phone held sideways does not. */
-  .backdrop-shot {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 72%;
-    opacity: 0.9;
-    background: url("/bottles.jpg") center bottom / cover no-repeat;
-    -webkit-mask-image: radial-gradient(
-      88% 118% at 50% 100%,
-      #000 22%,
-      rgba(0, 0, 0, 0.45) 58%,
-      transparent 82%
-    );
-    mask-image: radial-gradient(
-      88% 118% at 50% 100%,
-      #000 22%,
-      rgba(0, 0, 0, 0.45) 58%,
-      transparent 82%
-    );
+  /* Image slots, standing in until the stills are shot. Two tonal panels, each
+     a shade off the surface it sits on — quiet enough to read as composition
+     rather than as a missing asset. Drop a `src` on <Frame /> and the picture
+     covers the same box. */
+  .frame-navy {
+    background: linear-gradient(150deg, #16305c 0%, #101f3f 55%, #1a3766 100%);
+    /* A hairline inside the box rather than a border on it: the panel has to
+       read as a composed element against a navy page, not as a patch of
+       slightly different navy, and an inset shadow does not affect layout. */
+    box-shadow: inset 0 0 0 1px rgba(232, 201, 122, 0.1);
+  }
+  .frame-cream {
+    background: linear-gradient(150deg, #ebe6da 0%, #f3f0e8 55%, #e4ddcd 100%);
+    box-shadow: inset 0 0 0 1px rgba(9, 28, 63, 0.08);
   }
 
-  @media (max-aspect-ratio: 1 / 1) {
-    .backdrop-shot {
-      height: 44%;
-      opacity: 0.7;
-    }
+  /* The eyebrow above every section heading. */
+  .eyebrow {
+    @apply text-[9.5px] uppercase tracking-[0.3em] lg:text-[10.5px] lg:tracking-[0.34em];
+  }
+}
+
+/* On a phone, a page carrying its own signup (About's "Be there first") puts
+   an email row directly above the footer's, two near-identical fields in one
+   scroll view. The desktop footer's three columns separate them; mobile has no
+   such separation, so there the footer defers to the page's own form. `:has()`
+   lets the footer react to what the page contains without either component
+   knowing about the other — <main> and <footer> are siblings in the layout. */
+@media (max-width: 1023px) {
+  main:has([data-waitlist-inline]) ~ footer [data-waitlist-footer] {
+    display: none;
   }
 }
 
 @layer utilities {
   /* Hero entrance — staggered, slower than a UI transition on purpose: the
-     page has one job and the wordmark should arrive rather than pop. */
+     page has one job and the headline should arrive rather than pop. */
   .f1 { animation: vfade 1.2s 0.15s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f2 { animation: vlogo 1.6s 0.3s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f3 { animation: vfade 1.2s 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f4 { animation: vfade 1.2s 0.95s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
-  .f5 { animation: vfade 1.4s 1.3s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f2 { animation: vfade 1.3s 0.3s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f3 { animation: vfade 1.2s 0.6s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f4 { animation: vfade 1.2s 0.85s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .f5 { animation: vfade 1.4s 1.1s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
 
   .hr-rule {
-    transform-origin: center;
-    animation: vline 1.6s 0.8s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+    transform-origin: left;
+    animation: vline 1.6s 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) both;
   }
 
-  /* Scroll reveal — `.in` is added by <ScrollReveal /> on intersection. */
-  .rv {
+  /* Scroll reveal — `.in` is added by <ScrollReveal /> on intersection.
+     Gated on `.rv-ready`, set by the layout's bootstrap script and removed
+     again if the reveal script never takes over, so content is never left
+     invisible by a script that failed to run. */
+  .rv-ready .rv {
     opacity: 0;
     transform: translateY(20px);
     transition:
       opacity 1.1s cubic-bezier(0.22, 0.7, 0.2, 1),
       transform 1.1s cubic-bezier(0.22, 0.7, 0.2, 1);
   }
-  .rv.in {
+  .rv-ready .rv.in {
     opacity: 1;
     transform: none;
   }
-  .rv2 { transition-delay: 0.15s; }
-  .rv3 { transition-delay: 0.3s; }
-  .rv4 { transition-delay: 0.45s; }
-
-  /* Ambient loops on the backdrop glow and the scroll cue. */
-  .breathe { animation: vbreathe 20s ease-in-out infinite; }
-  .bob { animation: vbob 3.6s ease-in-out infinite; }
+  .rv2 { transition-delay: 0.12s; }
+  .rv3 { transition-delay: 0.24s; }
+  .rv4 { transition-delay: 0.36s; }
 
   .text-balance {
     text-wrap: balance;
@@ -132,32 +127,16 @@
   to { opacity: 1; transform: none; }
 }
 
-@keyframes vlogo {
-  from { opacity: 0; transform: scale(0.965); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 @keyframes vline {
   from { transform: scaleX(0); opacity: 0; }
   to { transform: scaleX(1); opacity: 1; }
 }
 
-/* The glow is centred with a translate, so every keyframe has to restate it. */
-@keyframes vbreathe {
-  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
-  50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.07); }
-}
-
-@keyframes vbob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(7px); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .f1, .f2, .f3, .f4, .f5, .hr-rule, .breathe, .bob {
+  .f1, .f2, .f3, .f4, .f5, .hr-rule {
     animation: none;
   }
-  .rv {
+  .rv-ready .rv {
     opacity: 1;
     transform: none;
     transition: none;
