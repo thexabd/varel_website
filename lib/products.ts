@@ -30,7 +30,7 @@ export const STAGES = [
   },
   {
     name: "Wear panel",
-    body: "A panel of reactive-skin testers. Not yet open.",
+    body: "A panel of reactive-skin testers.",
   },
   {
     name: "First fill",

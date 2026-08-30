@@ -5,6 +5,10 @@ const config: Config = {
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
+    // lib/ too: the CTA variants live in lib/cta.ts, and a class Tailwind
+    // never scans is a class it never emits — the buttons rendered as bare
+    // text with the border they inherited from utilities used elsewhere.
+    "./lib/**/*.{ts,tsx}",
   ],
   theme: {
     container: {
@@ -83,10 +87,25 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        // The stage a formula is actually sitting in, as opposed to the ones
+        // behind it. Slow enough to read as a batch under test rather than as
+        // a loading bar — the run takes months, and a brisk pulse would claim
+        // an urgency the page spends the rest of its copy disclaiming.
+        "stage-breathe": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.4" },
+        },
+        // The waitlist submit indicator.
+        "pulse-dot": {
+          "0%, 100%": { opacity: "0.25" },
+          "50%": { opacity: "1" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "stage-breathe": "stage-breathe 3.4s cubic-bezier(.4,0,.6,1) infinite",
+        "pulse-dot": "pulse-dot 1.1s ease-in-out infinite",
       },
     },
   },

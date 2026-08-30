@@ -37,24 +37,38 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <Frame className="h-[420px] lg:h-[640px]" />
+      {/* Full-bleed, so on desktop this box is roughly 2.25:1 while the still
+          is a 0.74 portrait with the vessels sitting in its lower half. A
+          centre crop at the old 640px cut the group across the middle, so the
+          height comes up and the focal point goes down: the bases stay on the
+          plate and what runs off is headroom, which is the half of the frame
+          with nothing in it. On a phone the box is nearly the plate's own
+          proportion and the whole group fits. */}
+      <Frame
+        src="/bottles.jpg"
+        alt="Unbranded sample vessels — pump bottles, tubes and a dropper — standing on a dark plate"
+        className="h-[420px] lg:h-[720px]"
+        imgClassName="object-[center_82%]"
+      />
 
       <section className="bg-cream px-[clamp(22px,4vw,48px)] py-[clamp(48px,8vw,110px)]">
         <div className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-2 lg:gap-[88px]">
           <p className="rv font-serif text-[24px] font-light leading-[1.6] text-navy [text-wrap:pretty] lg:text-[34px] lg:leading-[1.5]">
-            We could have launched with a formula that was merely good. We chose
-            the slower answer.
+            We could have called four things a routine and shipped them together. We made one cleanser instead, and only when it earned it.
           </p>
           <div className="rv rv2 space-y-5 text-[14px] leading-[1.95] text-navy/70 lg:text-[15px]">
             <p>
-              Everything is still in formulation. There is no inventory, no
-              warehouse, no pre-order. What exists is a lab, a run of batches,
-              and a list of people waiting to try what comes out of it.
+              Varel starts with one product on purpose — a cleanser, not a routine. 
+              Everything else is still formulation, not a promise.
             </p>
             <p>
-              When a batch clears stability and the wear panel, the list tries it
-              first. Only after that does anything go on sale — and only in the
-              size we think is right.
+              There's no inventory, no warehouse, no pre-order. What exists is a lab, 
+              a run of batches, and a list of people waiting for what comes out of it.
+            </p>
+            <p>
+              Every batch goes through stability testing and wear trials before anyone 
+              outside the lab sees it. When one clears, it ships — the list gets it first, 
+              already finished, not as a trial. Only in the size we think is right.
             </p>
           </div>
         </div>
@@ -79,18 +93,30 @@ export default function AboutPage() {
         )}
       </section>
 
+      {/* The invitation and the field it belongs to, side by side. Centred,
+          this was a heading, a line of copy and a lone underlined input stacked
+          down the middle of an otherwise empty screen — the form read as the
+          end of the page rather than as part of it. On its own column it sits
+          at the same height as the sentence asking for it.
+
+          `data-waitlist-inline` stays on the section: globals.css uses it to
+          let the footer's duplicate form stand down on mobile. */}
       <section
         data-waitlist-inline
-        className="px-[clamp(22px,4vw,48px)] py-[clamp(46px,8vw,100px)] text-center"
+        className="px-[clamp(22px,4vw,48px)] py-[clamp(46px,8vw,100px)]"
       >
-        <h2 className="font-serif text-[32px] font-light text-cream lg:text-[46px]">
-          Be there first
-        </h2>
-        <p className="mx-auto mb-8 mt-3 max-w-[420px] text-[14px] leading-[1.8] text-cream/60 lg:mb-9 lg:text-[15px] lg:leading-[1.9]">
-          Occasional letters from the lab. No launch noise until there is a
-          launch.
-        </p>
-        <WaitlistForm className="mx-auto max-w-[420px] text-left" />
+        <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,420px)] lg:items-end lg:gap-[88px]">
+          <div>
+            <h2 className="font-serif text-[32px] font-light leading-[1.1] text-cream lg:text-[46px]">
+              Be there first
+            </h2>
+            <p className="mt-3 max-w-[420px] text-[14px] leading-[1.8] text-cream/60 lg:mt-4 lg:text-[15px] lg:leading-[1.9]">
+              Occasional letters from the lab. No launch noise until there is a
+              launch.
+            </p>
+          </div>
+          <WaitlistForm className="w-full" />
+        </div>
       </section>
     </main>
   );

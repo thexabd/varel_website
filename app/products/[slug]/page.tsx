@@ -7,7 +7,9 @@ import { notFound } from "next/navigation";
 import { Disclosure } from "@/components/Disclosure";
 import { Frame } from "@/components/Frame";
 import { StageMeter } from "@/components/StageMeter";
+import { cta } from "@/lib/cta";
 import { PRODUCTS, STAGES, getProduct } from "@/lib/products";
+import { cn } from "@/lib/utils";
 
 type Params = { params: { slug: string } };
 
@@ -104,7 +106,7 @@ export default function ProductPage({ params }: Params) {
         </div>
 
         <div className="flex max-w-[440px] flex-col gap-3 sm:flex-row">
-          <WaitlistLink className="flex-1 bg-cream py-4 text-center text-[11px] uppercase tracking-[0.22em] text-navy transition-colors hover:bg-glow">
+          <WaitlistLink className={cn(cta(), "flex-1 px-6")}>
             Notify me
           </WaitlistLink>
           {/* The wear panel has no application form of its own yet, so this
@@ -112,7 +114,7 @@ export default function ProductPage({ params }: Params) {
               does not exist. */}
           <Link
             href="/contact"
-            className="flex-1 border border-cream/35 py-4 text-center text-[11px] uppercase tracking-[0.22em] text-cream transition-colors hover:border-glow hover:text-glow"
+            className={cn(cta({ variant: "outline" }), "flex-1 px-6")}
           >
             Apply to test
           </Link>

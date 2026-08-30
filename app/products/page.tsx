@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { WaitlistLink } from "@/components/WaitlistLink";
 
 import { ProductGrid } from "@/components/ProductGrid";
+import { cta } from "@/lib/cta";
 import { PRODUCTS } from "@/lib/products";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -15,12 +16,15 @@ export const metadata: Metadata = {
 export default function ProductsPage() {
   return (
     <main className="flex flex-col">
-      <div className="px-[clamp(22px,4vw,48px)] pb-10 pt-[clamp(44px,7vw,92px)] lg:text-center">
+      {/* Left-aligned, like About and Ingredients. This was the one interior
+          hero set centre, which left the reader's eye starting in a different
+          place on this page than on the two either side of it in the nav. */}
+      <div className="max-w-[1000px] px-[clamp(22px,4vw,48px)] pb-10 pt-[clamp(44px,7vw,92px)]">
         <p className="f1 eyebrow text-gold">Products</p>
-        <h1 className="f2 mb-4 mt-4 font-serif text-[42px] font-light text-cream lg:mt-5 lg:text-[64px]">
+        <h1 className="f2 mb-4 mt-4 font-serif text-[42px] font-light leading-[1.1] text-cream lg:mt-5 lg:text-[64px] lg:leading-[1.08]">
           In the lab
         </h1>
-        <p className="f3 max-w-[460px] text-[14px] leading-[1.8] text-cream/60 lg:mx-auto lg:text-[15px] lg:leading-[1.9]">
+        <p className="f3 max-w-[460px] text-[14px] leading-[1.8] text-cream/60 lg:text-[15px] lg:leading-[1.9]">
           Nothing here can be bought yet. The product page shows exactly where
           the formula stands.
         </p>
@@ -28,14 +32,20 @@ export default function ProductsPage() {
 
       <ProductGrid products={PRODUCTS} />
 
-      <section className="bg-cream px-[clamp(22px,4vw,48px)] py-[clamp(52px,7vw,80px)] text-center">
-        <p className="mx-auto mb-7 max-w-[560px] font-serif text-[24px] font-light leading-[1.6] text-navy lg:text-[28px]">
-          When a batch is ready to leave the lab, the waitlist tries it before
-          anyone can buy it.
-        </p>
-        <WaitlistLink className="inline-block bg-navy px-11 py-4 text-[11px] uppercase tracking-[0.24em] text-cream transition-colors hover:bg-navy-700">
-          Join the waitlist
-        </WaitlistLink>
+      <section className="bg-cream px-[clamp(22px,4vw,48px)] py-[clamp(52px,7vw,80px)]">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <p className="max-w-[560px] font-serif text-[24px] font-light leading-[1.6] text-navy [text-wrap:pretty] lg:text-[30px]">
+            When a batch is ready to leave the lab, the waitlist gets it before anyone else can buy it.
+          </p>
+          <WaitlistLink
+            className={cn(
+              cta({ surface: "cream" }),
+              "flex-none self-start lg:self-end",
+            )}
+          >
+            Join the waitlist
+          </WaitlistLink>
+        </div>
       </section>
     </main>
   );

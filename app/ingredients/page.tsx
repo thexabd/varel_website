@@ -3,7 +3,9 @@ import Link from "next/link";
 
 import { WaitlistLink } from "@/components/WaitlistLink";
 
+import { cta } from "@/lib/cta";
 import { PRODUCTS } from "@/lib/products";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Ingredients",
@@ -29,9 +31,12 @@ const RULES = [
     body: "A neutral musk at a fraction of a percent, IFRA-compliant. No florals, no woods, no citrus oils, and the common allergens excluded by name.",
   },
   {
-    // Numerals, not words: these titles are set in uppercase, and "pH" survives
-    // that as "PH". The term belongs in the body copy, where its casing holds.
-    title: "Held at 5.0–5.5",
+    // Sentence case, so the term keeps its casing. These titles were uppercase
+    // when they were set in the small tracked style the home page uses for
+    // stage names, and "pH" does not survive that — it came out as "PH", which
+    // is why this rule used to read "Held at 5.0–5.5" and leave the term to the
+    // body copy. In serif at reading size the title can simply say it.
+    title: "Held at pH 5.0–5.5",
     body: "Skin sits on the acid side of neutral and the formula is held there with it. Where an active wants a concentration that pH cannot carry, the concentration comes down instead.",
   },
   {
@@ -56,21 +61,39 @@ export default function IngredientsPage() {
         </p>
       </section>
 
-      <section className="grid border-t border-glow/20 lg:grid-cols-4">
-        {RULES.map((rule, i) => (
-          <div
-            key={rule.title}
-            className={`rv ${["", "rv2", "rv3", "rv4"][i]} border-b border-glow/20 px-[clamp(22px,4vw,40px)] py-8 lg:border-b-0 lg:border-l lg:py-11 lg:first:border-l-0`}
-          >
-            <div className="font-serif text-[30px] font-light text-glow lg:text-[40px]">
-              {String(i + 1).padStart(2, "0")}
+      {/* ── The four rules ──────────────────────────────────────────────
+          These were drawn as a four-across grid of numerals — the same 01–04
+          cells, at the same sizes, behind the same hairlines, as the stage row
+          on the home page. Two pages running one component apart from the copy
+          inside it reads as a template, and the numbering was borrowed along
+          with it: stages are a sequence and are numbered because the order is
+          the point, whereas these four are simultaneous constraints and nothing
+          about them is first or fourth.
+
+          So: a read-down list on the page's dark surface, titles at reading
+          size in the serif. The cream ingredient table below is the same shape
+          on the opposite surface, which is the rhyme this page should have —
+          rules, then the formula they produced. */}
+      <section className="border-t border-glow/20 px-[clamp(22px,4vw,48px)] lg:pr-[12vw]">
+        <h2 className="sr-only">How the formula is constrained</h2>
+        <dl>
+          {RULES.map((rule, i) => (
+            <div
+              key={rule.title}
+              className={cn(
+                "rv border-b border-glow/20 py-8 lg:grid lg:grid-cols-[minmax(0,320px)_1fr] lg:gap-14 lg:py-11",
+                ["", "rv2", "rv3", "rv4"][i],
+              )}
+            >
+              <dt className="font-serif text-[24px] font-light leading-[1.3] text-cream [text-wrap:pretty] lg:text-[30px]">
+                {rule.title}
+              </dt>
+              <dd className="mt-3 max-w-[62ch] text-[14px] leading-[1.9] text-cream/60 [text-wrap:pretty] lg:mt-0 lg:text-[15px]">
+                {rule.body}
+              </dd>
             </div>
-            <h2 className="mb-2 mt-4 text-[11px] uppercase tracking-[0.2em] text-cream">
-              {rule.title}
-            </h2>
-            <p className="text-[13px] leading-[1.8] text-cream/55">{rule.body}</p>
-          </div>
-        ))}
+          ))}
+        </dl>
       </section>
 
       <section className="bg-cream px-[clamp(22px,4vw,48px)] py-[clamp(48px,8vw,100px)]">
@@ -125,14 +148,20 @@ export default function IngredientsPage() {
         </div>
       </section>
 
-      <section className="px-[clamp(22px,4vw,48px)] py-[clamp(46px,8vw,100px)] text-center">
-        <p className="mx-auto mb-7 max-w-[560px] font-serif text-[24px] font-light leading-[1.6] text-cream lg:text-[28px]">
-          The list changes when the formula does. The waitlist hears about it
-          first.
-        </p>
-        <WaitlistLink className="inline-block bg-cream px-11 py-4 text-[11px] uppercase tracking-[0.24em] text-navy transition-colors hover:bg-glow">
-          Join the waitlist
-        </WaitlistLink>
+      {/* The closing line and its button on one row rather than stacked and
+          centred: a centred column here restated the page hero's shape at the
+          bottom of the page, and the statement is the thing being read, so it
+          keeps the width and the button sits at the end of it. */}
+      <section className="px-[clamp(22px,4vw,48px)] py-[clamp(46px,8vw,100px)]">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <p className="max-w-[560px] font-serif text-[24px] font-light leading-[1.6] text-cream [text-wrap:pretty] lg:text-[30px]">
+            The list changes when the formula does. The waitlist hears about it
+            first.
+          </p>
+          <WaitlistLink className={cn(cta(), "flex-none self-start lg:self-end")}>
+            Join the waitlist
+          </WaitlistLink>
+        </div>
       </section>
     </main>
   );

@@ -8,6 +8,13 @@ import { cn } from "@/lib/utils";
  * signed off, so the meter is segmented instead — one segment per named stage
  * in `STAGES`, filled up to the current one. It reads the same way and only
  * claims what the stage list already claims.
+ *
+ * The current segment breathes; the ones behind it are solid. The distinction
+ * is the point of the component — a finished stage and the one still being
+ * worked on were previously drawn identically, so the meter said how far the
+ * formula had got but not that anything was still moving. Held to `motion-safe`
+ * so it is a static bar for anyone who has asked for less movement, and the
+ * `aria-label` carries the same fact in words either way.
  */
 export function StageMeter({
   stage,
@@ -27,6 +34,7 @@ export function StageMeter({
             className={cn(
               "h-[2px] flex-1",
               i <= stage ? "bg-glow" : "bg-cream/20",
+              i === stage && "motion-safe:animate-stage-breathe",
             )}
           />
         ))}

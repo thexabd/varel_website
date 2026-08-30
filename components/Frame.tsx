@@ -13,11 +13,20 @@ export function Frame({
   alt = "",
   tone = "navy",
   className,
+  imgClassName,
 }: {
   src?: string;
   alt?: string;
   tone?: "navy" | "cream";
   className?: string;
+  /**
+   * Applied to the <img>, for the one thing `object-cover` cannot be told from
+   * the outside: where to crop from. The stills are shot with the vessel
+   * standing low on the plate, so a box taller or wider than the source takes
+   * the base off it under the default centre crop. Pass `object-[center_58%]`
+   * and the crop favours the bottom instead.
+   */
+  imgClassName?: string;
 }) {
   return (
     <div
@@ -33,7 +42,10 @@ export function Frame({
           <img
             src={src}
             alt={alt}
-            className="absolute inset-0 h-full w-full object-cover"
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover",
+              imgClassName,
+            )}
           />
           {/* The panel's hairline is an inset shadow, which a filled image
               paints over. Repeated on top so a frame carrying a picture keeps

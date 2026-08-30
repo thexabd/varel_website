@@ -4,6 +4,8 @@ import { WaitlistLink } from "@/components/WaitlistLink";
 
 import { Frame } from "@/components/Frame";
 import { ProductCard } from "@/components/ProductCard";
+import { Quotes } from "@/components/Quotes";
+import { cta } from "@/lib/cta";
 import { PRODUCTS, STAGES } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
@@ -15,37 +17,72 @@ export default function Page() {
   return (
     <main className="flex flex-col">
       {/* ── Hero ───────────────────────────────────────────────────────────
-          The picture is the whole frame; the scrim runs bottom-up on a phone,
-          where the copy sits under the image, and left-to-right on desktop,
-          where it sits beside it. */}
-      <section className="relative flex min-h-[560px] items-end overflow-hidden px-[clamp(22px,4vw,48px)] pb-11 lg:min-h-[740px] lg:items-center lg:pb-0">
-        <Frame className="absolute inset-0" />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(to_top,rgba(9,28,63,.94)_12%,rgba(9,28,63,0)_62%)] lg:bg-[linear-gradient(to_right,rgba(9,28,63,.94)_32%,rgba(9,28,63,.1)_78%)]"
-        />
+          A split rather than copy laid over a full-bleed picture. The still is
+          a portrait plate with the tube standing dead centre, so stretching it
+          behind the headline would have put the type across the product and
+          cropped the tube at both ends to do it. Given its own column it stays
+          whole, and the headline gets a clean navy field to sit in.
 
-        <div className="relative max-w-[700px]">
-          <p className="f1 eyebrow text-glow">In formulation · pre-launch</p>
+          The scrim only has to dissolve the edge where the two meet: upward
+          from the bottom on a phone, where the copy sits under the image, and
+          leftward on desktop, where it sits beside it. */}
+      <section className="relative lg:grid lg:min-h-[740px] lg:grid-cols-[1.08fr_0.92fr]">
+        {/* Tall enough on a phone to stay a portrait-ish box. A short
+            letterbox strip across the top took a standing tube shot and cropped
+            it to a band of tube, which is neither the product nor a detail.
+            `svh` rather than `vh`: the small-viewport unit does not change when
+            the mobile URL bar collapses, so the hero cannot resize under the
+            reader mid-scroll. */}
+        <div className="relative h-[clamp(340px,50svh,440px)] lg:order-2 lg:h-auto lg:min-h-[740px]">
+          <Frame
+            src="/the-cleanser.jpg"
+            alt="The Cleanser, a navy tube with a gold band, standing on a dark plate"
+            className="absolute inset-0"
+            // Cropped in, deliberately. The same still carries the product
+            // card further down the page, and shown at the same distance twice
+            // it reads as one picture used twice rather than as a composition.
+            // Here the frame is tighter and sits lower — the cap runs off the
+            // top, the gold band lands about where the buttons do; there it is
+            // the whole tube standing on its plate. The band is the only gold
+            // in the photograph and the only thing tying it to the palette, so
+            // any crop that loses it is the wrong crop however good it looks —
+            // and on a phone that means anchoring to the bottom of the plate,
+            // which lifts the band clear of the scrim that dissolves the image
+            // into the copy beneath it. Any higher and the scrim greys it out.
+            imgClassName="scale-[1.12] object-bottom lg:object-[center_66%]"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-[32%] bg-[linear-gradient(to_top,#091C3F_10%,rgba(9,28,63,0))] lg:inset-y-0 lg:right-auto lg:h-full lg:w-[34%] lg:bg-[linear-gradient(to_right,#091C3F_6%,rgba(9,28,63,0))]"
+          />
+        </div>
 
-          <h1 className="f2 mt-4 font-serif text-[clamp(40px,11vw,88px)] font-light leading-[1.06] text-cream lg:mt-6 lg:leading-[1.04]">
-            A cleanser.
-            <br />
-            Nothing else yet.
-          </h1>
+        {/* The asymmetry the layout is built on: the copy column carries a
+            deep left inset on desktop, so the headline starts well inside the
+            page rather than against its edge. */}
+        <div className="relative flex flex-col justify-center px-[clamp(22px,4vw,48px)] pb-[clamp(44px,7vw,80px)] pt-[clamp(28px,5vw,44px)] lg:order-1 lg:py-[clamp(64px,8vw,110px)] lg:pl-[clamp(48px,7vw,112px)] lg:pr-[clamp(32px,4vw,64px)]">
+          <div className="max-w-[560px]">
+            <p className="f1 eyebrow text-glow">In formulation · pre-launch</p>
 
-          <div aria-hidden className="hr-rule my-8 h-px w-[60px] bg-gold lg:my-[34px]" />
+            <h1 className="f2 mt-4 font-serif text-[clamp(40px,10vw,80px)] font-light leading-[1.06] text-cream lg:mt-6 lg:leading-[1.04]">
+              A cleanser.
+              <br />
+              Nothing else yet.
+            </h1>
 
-          <p className="f3 max-w-[440px] text-[14px] leading-[1.8] text-cream/70 lg:text-[16px] lg:leading-[1.9]">
-            Nothing ships until the formula earns it. Join the list and
-            you&rsquo;ll be first to test it.
-          </p>
+            <div aria-hidden className="hr-rule my-8 h-px w-[60px] bg-gold lg:my-[34px]" />
 
-          <div className="f4 mt-8 flex flex-col gap-3.5 sm:flex-row lg:mt-[38px]">
-            <WaitlistLink className={solidCta}>Join the waitlist</WaitlistLink>
-            <Link href="/products" className={outlineCta}>
-              Follow the formulation
-            </Link>
+            <p className="f3 max-w-[440px] text-[14px] leading-[1.8] text-cream/70 lg:text-[16px] lg:leading-[1.9]">
+              Nothing ships until the formula earns it. Join the list and
+              you&rsquo;ll be first to know when it is launched.
+            </p>
+
+            <div className="f4 mt-8 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap lg:mt-[38px]">
+              <WaitlistLink className={cta()}>Join the waitlist</WaitlistLink>
+              <Link href="/products" className={cta({ variant: "outline" })}>
+                Follow the formulation
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -87,11 +124,20 @@ export default function Page() {
           promise, and an unkept promise costs more than one never made. Next
           and Later are deliberately unnamed and undated. */}
       <section className="px-[clamp(22px,4vw,48px)] py-[clamp(56px,9vw,110px)]">
-        <div className="lg:text-center">
-          <p className="eyebrow text-gold">In development</p>
-          <h2 className="mt-4 font-serif text-[34px] font-light text-cream lg:mt-5 lg:text-[52px]">
-            One at a time
-          </h2>
+        {/* The header sits on the same two columns as the content beneath it,
+            so the section reads as one grid rather than as a centred title
+            floating above an off-centre body. */}
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <p className="eyebrow text-gold">In development</p>
+            <h2 className="mt-4 font-serif text-[34px] font-light leading-[1.1] text-cream lg:mt-5 lg:text-[52px]">
+              One at a time
+            </h2>
+          </div>
+          <p className="max-w-[380px] text-[14px] leading-[1.9] text-cream/55 lg:pb-2">
+            A range is the result of finishing things, not a plan to. This is
+            the whole of it today.
+          </p>
         </div>
 
         <div className="mt-9 grid gap-10 lg:mt-[60px] lg:grid-cols-[1.15fr_1fr] lg:gap-16">
@@ -137,28 +183,37 @@ export default function Page() {
             Cautious is not the same as timid.
           </h2>
           <p className="mb-8 mt-6 max-w-[430px] text-[14px] leading-[1.95] text-navy/70 [text-wrap:pretty] lg:mb-[34px] lg:text-[15px]">
-            We could have launched with a formula that was merely good. Instead
-            there is a lab, a run of batches, and a list of people waiting to try
-            what comes out of it.
+            We could have launched with a formula that was merely good. Instead there is a lab, a run of batches, and a list of people waiting for what comes out of it.
           </p>
           <Link
             href="/about"
-            className="self-start border-b border-gold pb-[7px] text-[11px] uppercase tracking-[0.24em] text-navy transition-colors hover:text-gold"
+            className="self-start border-b border-gold pb-[7px] text-[11px] uppercase tracking-[0.24em] text-navy transition-colors hover:text-gold active:translate-y-px"
           >
             Read our story
           </Link>
         </div>
-        <Frame tone="cream" className="min-h-[320px] lg:min-h-[620px]" />
+        {/* The gel itself, opposite the cream copy panel. The still is a very
+            tall portrait and this cell is close to square, so the default
+            centre crop is what we want here: it lands on the pour meeting the
+            pool, which is where the gold actually is. `tone="cream"` stays as
+            the fallback tint — if the image ever fails to load, the cell goes
+            back to matching the section it sits in rather than punching a navy
+            hole in a cream band. */}
+        <Frame
+          src="/gel.jpg"
+          alt="Gel, poured and catching the light"
+          tone="cream"
+          className="min-h-[320px] lg:min-h-[620px]"
+        />
       </section>
+
+      {/* Last beat before the footer, so the reader meets other people's words
+          on the way to the signup that sits in it. Renders nothing until there
+          are real quotes to carry — see lib/quotes.ts. */}
+      <Quotes />
     </main>
   );
 }
 
 const roadmapLabel =
   "mb-5 text-[10px] uppercase tracking-[0.3em] text-glow lg:text-[10.5px]";
-
-const solidCta =
-  "bg-cream px-11 py-4 text-center text-[11px] uppercase tracking-[0.24em] text-navy transition-colors hover:bg-glow";
-
-const outlineCta =
-  "border border-gold/55 px-10 py-4 text-center text-[11px] uppercase tracking-[0.24em] text-glow transition-colors hover:border-glow hover:text-cream";

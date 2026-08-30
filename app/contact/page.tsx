@@ -35,11 +35,16 @@ export default function ContactPage() {
         </h1>
         <p className="f3 mt-6 max-w-[520px] text-[15px] leading-[1.9] text-cream/70 [text-wrap:pretty] lg:mt-8 lg:text-[17px] lg:leading-[1.95]">
           Stockists, press, or an application for the wear panel &mdash; we read
-          everything and reply to most of it.
+          everything.
         </p>
       </section>
 
-      <section className="grid gap-10 border-t border-glow/20 px-[clamp(22px,4vw,48px)] py-[clamp(40px,6vw,80px)] lg:grid-cols-[1fr_320px] lg:gap-[88px]">
+      {/* The two columns are sized to their contents and pushed left together,
+          rather than being a 1fr and a fixed 320px that a wide screen pulls to
+          opposite edges. The empty space then sits in one piece to the right of
+          the pair, which reads as composition; split down the middle of them it
+          read as a form and a phone book that had drifted apart. */}
+      <section className="grid gap-10 border-t border-glow/20 px-[clamp(22px,4vw,48px)] py-[clamp(40px,6vw,80px)] lg:grid-cols-[minmax(0,480px)_minmax(0,240px)] lg:justify-start lg:gap-[clamp(56px,8vw,120px)]">
         {/* The site is a static export with no server, so this composes a
             mailto rather than posting anywhere — see ContactForm. */}
         <ContactForm />

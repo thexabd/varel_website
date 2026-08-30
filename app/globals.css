@@ -34,8 +34,14 @@
   * {
     @apply border-border;
   }
-  html {
-    scroll-behavior: smooth;
+  /* Guarded: the waitlist CTA scrolls the reader across the page, and a
+     smooth scroll of that length is exactly the kind of movement a reduced
+     motion preference is asking us not to make. Jumping straight there still
+     lands them on the field. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
     @apply bg-navy text-cream font-sans font-light antialiased;
